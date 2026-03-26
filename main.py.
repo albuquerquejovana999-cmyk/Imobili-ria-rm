@@ -1,0 +1,62 @@
+import csv
+
+class SistemaImobiliariaRM:
+    def __init__(self, tipo, quartos, tem_criancas, vagas):
+        self.tipo = tipo.strip().lower()
+        self.quartos = int(quartos)
+        self.tem_criancas = tem_criancas
+        self.vagas = int(vagas)
+        self.valor_contrato_total = 2000.0
+        
+    def calcular_aluguel(self):
+        # Valores Base
+        precos = {"apartamento": 700.0, "casa": 900.0, "estudio": 1200.0}
+        valor = precos.get(self.tipo, 0.0)
+        
+        # Regras de Quartos
+        if self.tipo == "apartamento" and self.quartos >= 2:
+            valor += 200.0
+        elif self.tipo == "casa" and self.quartos >= 2:
+            valor += 250.0
+            
+        # Regras de Vagas/Garagem
+        if self.tipo in ["apartamento", "casa"] and self.vagas > 0:
+            valor += 300.0
+        elif self.tipo == "estudio":
+            if self.vagas >= 2:
+                valor += 250.0
+                if self.vagas > 2:
+                    valor += (self.vagas - 2) * 60.0
+                    
+        # Regra de Desconto (Apartamento sem crianças)
+        if self.tipo == "apartamento" and not self.tem_criancas:
+            valor *= 0.95
+            
+        return round(valor, 2)
+
+    def exportar_csv(self, valor_mensal):
+        parcela_contrato = self.valor_contrato_total / 5
+        nome_arquivo = "orcamento_imobiliaria_rm.csv"
+        
+        with open(nome_arquivo, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["Mês", "Aluguel (R$)", "Parcela Contrato (R$)", "Total (R$)"])
+            for mes in range(1, 13):
+                p = parcela_contrato if mes <= 5 else 0.0
+                writer.writerow([mes, f"{valor_mensal:.2f}", f"{p:.2f}", f"{(valor_mensal + p):.2f}"])
+        return nome_arquivo
+
+# Execução simplificada para o vídeo
+print("--- IMOBILIÁRIA R.M - GERADOR DE ORÇAMENTO ---")
+tipo = input("Tipo (Apartamento/Casa/Estudio): ")
+qtos = input("Quantidade de quartos: ")
+kids = input("Tem crianças? (S/N): ").upper() == "S"
+vagas = input("Quantidade de vagas: ")
+
+app = SistemaImobiliariaRM(tipo, qtos, kids, vagas)
+mensalidade = app.calcular_aluguel()
+arquivo = app.exportar_csv(mensalidade)
+
+print(f"\nResultado: Aluguel Mensal R$ {mensalidade}")
+print(f"Taxa de Contrato: 5x de R$ 400.00")
+print(f"Planilha gerada: {arquivo}")
